@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Vessel Scroll</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: black;
+      overflow: hidden;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: fixed;
+      top: 0;
+      left: 0;
+    }
+    #container {
+      transform-origin: center;
+      transform: translate3d(0,0,0);
+      will-change: transform;
+    }
+    canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-crisp-edges;
+      display: block;
+      outline: none;
+    }
+    canvas:focus {
+      outline: none;
+    }
+
+    /* Desktop controls container */
+    .vessel-controls-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1000;
+      background-color: rgba(23, 23, 23, 0.5);
+      border: 1px solid #262626;
+      padding: 0.75rem;
+      border-radius: 0.5rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      user-select: none;
+    }
+
+    .keystroke-input-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      width: 100%;
+    }
+
+    .keystroke-input-display {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      min-height: 28px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+      padding: 0.25rem 0.5rem;
+      font-family: monospace;
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .keystroke-char {
+      display: inline-block;
+      min-width: 1.2em;
+      text-align: center;
+    }
+
+    .keystroke-placeholder {
+      color: rgba(255, 255, 255, 0.25);
+      letter-spacing: 0.2em;
+    }
+
+    .vessel-controls-desktop {
+      display: flex;
+      gap: 0.5rem;
+      width: 100%;
+    }
+
+    .vessel-control-btn {
+      flex: 1;
+      padding: 0.4rem 0.6rem;
+      font-family: monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.7);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .vessel-control-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.3);
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .vessel-control-active {
+      background: rgba(255, 255, 255, 0.25) !important;
+      border-color: rgba(255, 255, 255, 0.5) !important;
+      color: #fff !important;
+    }
+
+    /* Mobile controls */
+    .vessel-controls-mobile {
+      display: none;
+      position: fixed;
+      bottom: 12px;
+      right: 12px;
+      z-index: 1000;
+      gap: 8px;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .vessel-mobile-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(23, 23, 23, 0.5);
+      backdrop-filter: blur(4px);
+      color: rgba(255, 255, 255, 0.8);
+      font-family: monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .vessel-mobile-boost {
+      font-size: 0.45rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 768px) {
+      .vessel-controls-container {
+        display: none;
+      }
+      .vessel-controls-mobile {
+        display: flex;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="container">
+    <canvas id="game" width="640" height="360" tabindex="0"></canvas>
+  </div>
+
+  <!-- Desktop controls -->
+  <div class="vessel-controls-container" id="desktopControls">
+    <div class="keystroke-input-wrapper">
+      <div class="keystroke-input-display" id="keystrokeDisplay">
+        <span class="keystroke-placeholder">···</span>
+      </div>
+    </div>
+    <div class="vessel-controls-desktop">
+      <button class="vessel-control-btn vessel-control-arrow" id="btnLeft">←</button>
+      <button class="vessel-control-btn vessel-control-boost" id="btnBoost">BOOST</button>
+      <button class="vessel-control-btn vessel-control-arrow" id="btnRight">→</button>
+    </div>
+  </div>
+
+  <!-- Mobile controls -->
+  <div class="vessel-controls-mobile" id="mobileControls">
+    <button class="vessel-mobile-btn vessel-mobile-arrow" id="mobileBtnLeft">←</button>
+    <button class="vessel-mobile-btn vessel-mobile-boost" id="mobileBtnBoost">BOOST</button>
+    <button class="vessel-mobile-btn vessel-mobile-arrow" id="mobileBtnRight">→</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d", { alpha: false });
+    const container = document.getElementById("container");
+    ctx.imageSmoothingEnabled = false;
+
+    const VIEW_WIDTH = 640;
+    const VIEW_HEIGHT = 360;
+
+    const VESSEL_FRAME_WIDTH = 56;
+    const VESSEL_FRAME_HEIGHT = 124;
+    const VESSEL_SCALE = 1;
+    const VESSEL_DISPLAY_WIDTH = VESSEL_FRAME_WIDTH * VESSEL_SCALE;
+    const VESSEL_DISPLAY_HEIGHT = VESSEL_FRAME_HEIGHT * VESSEL_SCALE;
+
+    const ROTATION_FRAME_WIDTH = 56;
+    const ROTATION_FRAME_HEIGHT = 124;
+    const ROTATION_DISPLAY_WIDTH = ROTATION_FRAME_WIDTH * VESSEL_SCALE;
+    const ROTATION_DISPLAY_HEIGHT = ROTATION_FRAME_HEIGHT * VESSEL_SCALE;
+
+    const LAYER_WIDTH = 640;
+    const LAYER_HEIGHT = 720;
+    const VESSEL_SPEED = 1;
+    const BOOST_SPEED = 3;
+
+    const VESSEL_OFFSET = 30;
+    const OFFSET_SPEED = 0.3;
+
+    const EXTRA_NEBULA_COUNT = 5;
+    const LOOPS_BETWEEN_SPAWNS = 1;
+    const VESSEL_FRAME_DELAY = 8;
+
+    // ============================================
+    // STAR FADE EFFECT CONFIGURATION
+    // ============================================
+
+    const STAR_GRID_X = 16;
+    const STAR_GRID_Y = 18;
+    const STAR_FADE_MIN = 0.3;
+    const STAR_FADE_MAX = 1.0;
+    const STAR_FADE_SPEED_MIN = 0.015;
+    const STAR_FADE_SPEED_MAX = 0.040;
+    const STAR_DELAY_MAX = 2000;
+
+    const STAR_BG_FADE_MIN = 0.6;
+    const STAR_BG_FADE_MAX = 1.0;
+    const STAR_BG_FADE_SPEED_MIN = 0.005;
+    const STAR_BG_FADE_SPEED_MAX = 0.020;
+    const STAR_BG_DELAY_MAX = 3000;
+
+    const STAR_CORRIDOR_FADE_MIN = 0.7;
+    const STAR_CORRIDOR_FADE_MAX = 1.0;
+    const STAR_CORRIDOR_FADE_SPEED_MIN = 0.003;
+    const STAR_CORRIDOR_FADE_SPEED_MAX = 0.012;
+    const STAR_CORRIDOR_DELAY_MAX = 4000;
+
+    const STAR_REGION_BOUNDS = (() => {
+      const bounds = [];
+      const cellW = LAYER_WIDTH / STAR_GRID_X;
+      const cellH = LAYER_HEIGHT / STAR_GRID_Y;
+
+      for (let y = 0; y < STAR_GRID_Y; y++) {
+        for (let x = 0; x < STAR_GRID_X; x++) {
+          const startX = Math.floor(x * cellW);
+          const endX = Math.floor((x + 1) * cellW);
+          const startY = Math.floor(y * cellH);
+          const endY = Math.floor((y + 1) * cellH);
+
+          bounds.push({
+            startX,
+            startY,
+            width: endX - startX,
+            height: endY - startY,
+          });
+        }
+      }
+
+      return bounds;
+    })();
+
+    let boostActive = false;
+    let rotation = 'center'; // 'left' | 'center' | 'right'
+
+    let starsCorridorImg, starsBgImg, starsBigImg, nebulasLoopImg;
+    let vesselNormalSheet, vesselBoostSheet, vesselRotationSheet;
+    let extraNebulaImgs = [];
+
+    let activeExtraNebulas = [];
+    let loopCount = 0;
+
+    const VESSEL_Y_OFFSET = VIEW_HEIGHT - VESSEL_FRAME_HEIGHT - 80;
+
+    let vesselFrame = 0;
+    let vesselFrameTimer = 0;
+    let currentVesselOffset = 0;
+
+    const vessel = {
+      x: (VIEW_WIDTH - VESSEL_DISPLAY_WIDTH) / 2,
+      y: VESSEL_Y_OFFSET,
+      width: VESSEL_DISPLAY_WIDTH,
+      height: VESSEL_DISPLAY_HEIGHT
+    };
+
+    let scrollY = 0;
+
+    // Star fade regions and offscreen canvases
+    let starsBigRegions = [];
+    let starsBigOffscreen = null;
+    let starsBigOffscreenCtx = null;
+
+    let starsBgRegions = [];
+    let starsBgOffscreen = null;
+    let starsBgOffscreenCtx = null;
+
+    let starsCorridorRegions = [];
+    let starsCorridorOffscreen = null;
+    let starsCorridorOffscreenCtx = null;
+
+    // Keystroke display
+    const maxKeystrokes = 3;
+    let keystrokeInput = [];
+    let lastKeystrokeTime = 0;
+    const keystrokeDebounceMs = 50;
+
+    function mod(n, m) {
+      return ((n % m) + m) % m;
+    }
+
+    function loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    function randomInRange(min, max) {
+      return min + Math.random() * (max - min);
+    }
+
+    // ============================================
+    // STAR FADE REGIONS
+    // ============================================
+
+    function createRegions(fadeMin, fadeMax, speedMin, speedMax, delayMax) {
+      return STAR_REGION_BOUNDS.map(() => {
+        const delay = Math.random() * delayMax;
+        const opacity = randomInRange(fadeMin, fadeMax);
+
+        return {
+          opacity,
+          targetOpacity: opacity,
+          speed: randomInRange(speedMin, speedMax),
+          delay,
+          delayTimer: delay
+        };
+      });
+    }
+
+    function initStarLayer(img, fadeMin, fadeMax, speedMin, speedMax, delayMax) {
+      const regions = createRegions(fadeMin, fadeMax, speedMin, speedMax, delayMax);
+      let offscreen = null;
+      let offscreenCtx = null;
+
+      if (img) {
+        offscreen = document.createElement('canvas');
+        offscreen.width = LAYER_WIDTH;
+        offscreen.height = LAYER_HEIGHT;
+        offscreenCtx = offscreen.getContext('2d');
+        if (offscreenCtx) {
+          offscreenCtx.imageSmoothingEnabled = false;
+        }
+      }
+
+      return { regions, offscreen, offscreenCtx };
+    }
+
+    function updateStarOffscreen(img, offscreenCtx, regions) {
+      if (!img || !offscreenCtx || regions.length === 0) return;
+
+      offscreenCtx.clearRect(0, 0, LAYER_WIDTH, LAYER_HEIGHT);
+      offscreenCtx.imageSmoothingEnabled = false;
+
+      for (let i = 0; i < STAR_REGION_BOUNDS.length; i++) {
+        const bounds = STAR_REGION_BOUNDS[i];
+        const region = regions[i];
+
+        offscreenCtx.globalAlpha = region.opacity;
+        offscreenCtx.drawImage(
+          img,
+          bounds.startX,
+          bounds.startY,
+          bounds.width,
+          bounds.height,
+          bounds.startX,
+          bounds.startY,
+          bounds.width,
+          bounds.height
+        );
+      }
+
+      offscreenCtx.globalAlpha = 1;
+    }
+
+    function updateStarRegions(regions, fadeMin, fadeMax, speedMin, speedMax, delayMax) {
+      if (regions.length === 0) return false;
+
+      let didVisualChange = false;
+
+      for (let i = 0; i < regions.length; i++) {
+        const region = regions[i];
+
+        if (region.delayTimer > 0) {
+          region.delayTimer = Math.max(0, region.delayTimer - 16);
+          continue;
+        }
+
+        const previousOpacity = region.opacity;
+        const diff = region.targetOpacity - region.opacity;
+        if (Math.abs(diff) < 0.001) {
+          region.opacity = region.targetOpacity;
+          region.targetOpacity = randomInRange(fadeMin, fadeMax);
+          region.speed = randomInRange(speedMin, speedMax);
+          region.delayTimer = Math.random() * delayMax;
+        } else {
+          region.opacity += Math.sign(diff) * Math.min(Math.abs(diff), region.speed);
+        }
+
+        if (region.opacity !== previousOpacity) {
+          didVisualChange = true;
+        }
+      }
+
+      return didVisualChange;
+    }
+
+    async function initImages() {
+      try {
+        const extraNebulaSources = Array.from(
+          { length: EXTRA_NEBULA_COUNT },
+          (_, index) => `final view/nebulas/extranebulas_${index + 1}.png`
+        );
+
+        const [
+          loadedStarsCorridorImg,
+          loadedStarsBgImg,
+          loadedStarsBigImg,
+          loadedNebulasLoopImg,
+          loadedVesselNormalSheet,
+          loadedVesselBoostSheet,
+          loadedVesselRotationSheet,
+          ...loadedExtraNebulas
+        ] = await Promise.all([
+          loadImage('final view/stars/stars_corridor.png'),
+          loadImage('final view/stars/stars_bg.png'),
+          loadImage('final view/stars/stars_big.png'),
+          loadImage('final view/nebulas/nebulas_loop.png'),
+          loadImage('final view/vessel/normal_spritesheet.png'),
+          loadImage('final view/vessel/Boost_spritesheet.png'),
+          loadImage('final view/vessel/rotation_spritesheet.png'),
+          ...extraNebulaSources.map((src) => loadImage(src)),
+        ]);
+
+        starsCorridorImg = loadedStarsCorridorImg;
+        starsBgImg = loadedStarsBgImg;
+        starsBigImg = loadedStarsBigImg;
+        nebulasLoopImg = loadedNebulasLoopImg;
+        vesselNormalSheet = loadedVesselNormalSheet;
+        vesselBoostSheet = loadedVesselBoostSheet;
+        vesselRotationSheet = loadedVesselRotationSheet;
+        extraNebulaImgs = loadedExtraNebulas;
+
+        // Initialize star fade layers
+        const bigLayer = initStarLayer(starsBigImg, STAR_FADE_MIN, STAR_FADE_MAX, STAR_FADE_SPEED_MIN, STAR_FADE_SPEED_MAX, STAR_DELAY_MAX);
+        starsBigRegions = bigLayer.regions;
+        starsBigOffscreen = bigLayer.offscreen;
+        starsBigOffscreenCtx = bigLayer.offscreenCtx;
+        if (starsBigOffscreenCtx) updateStarOffscreen(starsBigImg, starsBigOffscreenCtx, starsBigRegions);
+
+        const bgLayer = initStarLayer(starsBgImg, STAR_BG_FADE_MIN, STAR_BG_FADE_MAX, STAR_BG_FADE_SPEED_MIN, STAR_BG_FADE_SPEED_MAX, STAR_BG_DELAY_MAX);
+        starsBgRegions = bgLayer.regions;
+        starsBgOffscreen = bgLayer.offscreen;
+        starsBgOffscreenCtx = bgLayer.offscreenCtx;
+        if (starsBgOffscreenCtx) updateStarOffscreen(starsBgImg, starsBgOffscreenCtx, starsBgRegions);
+
+        const corridorLayer = initStarLayer(starsCorridorImg, STAR_CORRIDOR_FADE_MIN, STAR_CORRIDOR_FADE_MAX, STAR_CORRIDOR_FADE_SPEED_MIN, STAR_CORRIDOR_FADE_SPEED_MAX, STAR_CORRIDOR_DELAY_MAX);
+        starsCorridorRegions = corridorLayer.regions;
+        starsCorridorOffscreen = corridorLayer.offscreen;
+        starsCorridorOffscreenCtx = corridorLayer.offscreenCtx;
+        if (starsCorridorOffscreenCtx) updateStarOffscreen(starsCorridorImg, starsCorridorOffscreenCtx, starsCorridorRegions);
+
+        console.log('All images loaded successfully');
+      } catch (error) {
+        console.error('Error loading images:', error);
+      }
+    }
+
+    function drawLayer(img, layerSpeed) {
+      if (!img) return;
+      const offset = mod(scrollY * layerSpeed, LAYER_HEIGHT);
+      const y0 = Math.floor(offset) - LAYER_HEIGHT;
+
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+
+      for (let i = 0; i < 3; i++) {
+        const drawY = Math.floor(y0 + i * LAYER_HEIGHT);
+        ctx.drawImage(img, 0, 0, img.width, img.height, 0, drawY, LAYER_WIDTH, LAYER_HEIGHT);
+      }
+
+      ctx.restore();
+    }
+
+    function spawnExtraNebula() {
+      if (extraNebulaImgs.length === 0) return;
+
+      const imgIndex = Math.floor(Math.random() * extraNebulaImgs.length);
+      const img = extraNebulaImgs[imgIndex];
+
+      const x = Math.random() * (VIEW_WIDTH - img.width);
+      const y = -img.height;
+      const inFront = Math.random() > 0.5;
+      const speedMultiplier = 0.8 + Math.random() * 0.4;
+
+      activeExtraNebulas.push({
+        img,
+        x,
+        y,
+        inFront,
+        speedMultiplier,
+        opacity: 0.7 + Math.random() * 0.3
+      });
+    }
+
+    function updateExtraNebulas() {
+      const currentSpeed = boostActive ? BOOST_SPEED : VESSEL_SPEED;
+
+      for (let i = activeExtraNebulas.length - 1; i >= 0; i--) {
+        const nebula = activeExtraNebulas[i];
+        nebula.y += currentSpeed * nebula.speedMultiplier;
+
+        if (nebula.y > VIEW_HEIGHT + 50) {
+          activeExtraNebulas.splice(i, 1);
+        }
+      }
+
+      const currentLoop = Math.floor(scrollY / LAYER_HEIGHT);
+      if (currentLoop > loopCount) {
+        loopCount = currentLoop;
+
+        if (loopCount % LOOPS_BETWEEN_SPAWNS === 0) {
+          spawnExtraNebula();
+        }
+      }
+    }
+
+    function drawExtraNebulas(inFront) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+
+      for (const nebula of activeExtraNebulas) {
+        if (nebula.inFront === inFront) {
+          ctx.globalAlpha = nebula.opacity;
+          ctx.drawImage(nebula.img, Math.floor(nebula.x), Math.floor(nebula.y));
+        }
+      }
+
+      ctx.globalAlpha = 1.0;
+      ctx.restore();
+    }
+
+    function drawVessel() {
+      // If rotating and rotation sheet is available, use it
+      if (rotation !== 'center' && vesselRotationSheet) {
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+
+        const frameX = 0;
+
+        if (rotation === 'left') {
+          ctx.translate(vessel.x + ROTATION_DISPLAY_WIDTH, vessel.y);
+          ctx.scale(-1, 1);
+          ctx.drawImage(
+            vesselRotationSheet,
+            frameX, 0,
+            ROTATION_FRAME_WIDTH, ROTATION_FRAME_HEIGHT,
+            0, 0,
+            ROTATION_DISPLAY_WIDTH, ROTATION_DISPLAY_HEIGHT
+          );
+        } else {
+          ctx.drawImage(
+            vesselRotationSheet,
+            frameX, 0,
+            ROTATION_FRAME_WIDTH, ROTATION_FRAME_HEIGHT,
+            vessel.x, vessel.y,
+            ROTATION_DISPLAY_WIDTH, ROTATION_DISPLAY_HEIGHT
+          );
+        }
+
+        ctx.restore();
+        return;
+      }
+
+      const sheet = boostActive ? vesselBoostSheet : vesselNormalSheet;
+      if (!sheet) return;
+
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+
+      const frameX = vesselFrame * VESSEL_FRAME_WIDTH;
+
+      ctx.drawImage(
+        sheet,
+        frameX, 0,
+        VESSEL_FRAME_WIDTH, VESSEL_FRAME_HEIGHT,
+        vessel.x, vessel.y,
+        VESSEL_DISPLAY_WIDTH, VESSEL_DISPLAY_HEIGHT
+      );
+
+      ctx.restore();
+    }
+
+    function updateDisplay() {
+      const windowWidth = window.innerWidth;
+      const windowHeight = window.innerHeight;
+
+      const scaleX = windowWidth / VIEW_WIDTH;
+      const scaleY = windowHeight / VIEW_HEIGHT;
+      const coverScale = Math.max(scaleX, scaleY);
+
+      const finalScale = Math.ceil(coverScale * 2) / 2 * 1.02;
+
+      container.style.transform = `scale3d(${finalScale}, ${finalScale}, 1)`;
+    }
+
+    function update() {
+      const currentSpeed = boostActive ? BOOST_SPEED : VESSEL_SPEED;
+
+      scrollY += currentSpeed;
+
+      vesselFrameTimer++;
+      if (vesselFrameTimer >= VESSEL_FRAME_DELAY) {
+        vesselFrameTimer = 0;
+        vesselFrame = (vesselFrame + 1) % 2;
+      }
+
+      updateExtraNebulas();
+
+      // Update star fade effects
+      const bigStarsChanged = updateStarRegions(starsBigRegions, STAR_FADE_MIN, STAR_FADE_MAX, STAR_FADE_SPEED_MIN, STAR_FADE_SPEED_MAX, STAR_DELAY_MAX);
+      if (bigStarsChanged && starsBigOffscreenCtx && starsBigImg) updateStarOffscreen(starsBigImg, starsBigOffscreenCtx, starsBigRegions);
+
+      const bgStarsChanged = updateStarRegions(starsBgRegions, STAR_BG_FADE_MIN, STAR_BG_FADE_MAX, STAR_BG_FADE_SPEED_MIN, STAR_BG_FADE_SPEED_MAX, STAR_BG_DELAY_MAX);
+      if (bgStarsChanged && starsBgOffscreenCtx && starsBgImg) updateStarOffscreen(starsBgImg, starsBgOffscreenCtx, starsBgRegions);
+
+      const corridorStarsChanged = updateStarRegions(starsCorridorRegions, STAR_CORRIDOR_FADE_MIN, STAR_CORRIDOR_FADE_MAX, STAR_CORRIDOR_FADE_SPEED_MIN, STAR_CORRIDOR_FADE_SPEED_MAX, STAR_CORRIDOR_DELAY_MAX);
+      if (corridorStarsChanged && starsCorridorOffscreenCtx && starsCorridorImg) updateStarOffscreen(starsCorridorImg, starsCorridorOffscreenCtx, starsCorridorRegions);
+
+      // Smooth boost vertical offset
+      const targetOffset = boostActive ? -VESSEL_OFFSET : 0;
+      const offsetDiff = targetOffset - currentVesselOffset;
+      currentVesselOffset += offsetDiff * OFFSET_SPEED;
+
+      if (Math.abs(offsetDiff) < 0.1) {
+        currentVesselOffset = targetOffset;
+      }
+
+      vessel.y = VESSEL_Y_OFFSET + currentVesselOffset;
+    }
+
+    function draw() {
+      ctx.imageSmoothingEnabled = false;
+
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
+
+      // Stars corridor (with fade if available)
+      drawLayer(starsCorridorOffscreen || starsCorridorImg, 1.0);
+
+      // Stars bg (with fade if available)
+      drawLayer(starsBgOffscreen || starsBgImg, 1.0);
+
+      // Stars big (with fade if available)
+      drawLayer(starsBigOffscreen || starsBigImg, 1.0);
+
+      // Nebulas loop
+      drawLayer(nebulasLoopImg, 1.0);
+
+      // Extra nebulas behind vessel
+      drawExtraNebulas(false);
+
+      // Vessel
+      drawVessel();
+
+      // Extra nebulas in front of vessel
+      drawExtraNebulas(true);
+    }
+
+    function gameLoop() {
+      update();
+      draw();
+      requestAnimationFrame(gameLoop);
+    }
+
+    // ============================================
+    // KEYSTROKE DISPLAY
+    // ============================================
+
+    function recordKeystroke(key) {
+      const now = Date.now();
+      if (now - lastKeystrokeTime < keystrokeDebounceMs) return;
+      lastKeystrokeTime = now;
+
+      keystrokeInput.push(key);
+      if (keystrokeInput.length > maxKeystrokes) {
+        keystrokeInput = keystrokeInput.slice(-maxKeystrokes);
+      }
+      renderKeystrokeDisplay();
+    }
+
+    function renderKeystrokeDisplay() {
+      const display = document.getElementById('keystrokeDisplay');
+      if (!display) return;
+
+      if (keystrokeInput.length === 0) {
+        display.innerHTML = '<span class="keystroke-placeholder">···</span>';
+      } else {
+        display.innerHTML = keystrokeInput.map(k => `<span class="keystroke-char">${k}</span>`).join('');
+      }
+    }
+
+    // ============================================
+    // BUTTON VISUAL FEEDBACK
+    // ============================================
+
+    function setButtonActive(btnId, active) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      if (active) {
+        btn.classList.add('vessel-control-active');
+      } else {
+        btn.classList.remove('vessel-control-active');
+      }
+    }
+
+    // ============================================
+    // INPUT HANDLERS
+    // ============================================
+
+    function handleKeyDown(event) {
+      if (event.repeat) return;
+
+      if (event.code === 'Space') {
+        event.preventDefault();
+        boostActive = true;
+        recordKeystroke('⇧');
+        setButtonActive('btnBoost', true);
+      }
+      if (event.code === 'ArrowLeft') {
+        event.preventDefault();
+        rotation = 'left';
+        recordKeystroke('←');
+        setButtonActive('btnLeft', true);
+      }
+      if (event.code === 'ArrowRight') {
+        event.preventDefault();
+        rotation = 'right';
+        recordKeystroke('→');
+        setButtonActive('btnRight', true);
+      }
+    }
+
+    function handleKeyUp(event) {
+      if (event.code === 'Space') {
+        event.preventDefault();
+        boostActive = false;
+        setButtonActive('btnBoost', false);
+      }
+      if (event.code === 'ArrowLeft' && rotation === 'left') {
+        event.preventDefault();
+        rotation = 'center';
+        setButtonActive('btnLeft', false);
+      }
+      if (event.code === 'ArrowRight' && rotation === 'right') {
+        event.preventDefault();
+        rotation = 'center';
+        setButtonActive('btnRight', false);
+      }
+    }
+
+    // ============================================
+    // DESKTOP BUTTON HANDLERS
+    // ============================================
+
+    function setupDesktopControls() {
+      const btnLeft = document.getElementById('btnLeft');
+      const btnBoost = document.getElementById('btnBoost');
+      const btnRight = document.getElementById('btnRight');
+
+      // Left
+      btnLeft.addEventListener('mousedown', () => { rotation = 'left'; recordKeystroke('←'); setButtonActive('btnLeft', true); });
+      btnLeft.addEventListener('mouseup', () => { if (rotation === 'left') rotation = 'center'; setButtonActive('btnLeft', false); });
+      btnLeft.addEventListener('mouseleave', () => { if (rotation === 'left') rotation = 'center'; setButtonActive('btnLeft', false); });
+      btnLeft.addEventListener('touchstart', (e) => { e.preventDefault(); rotation = 'left'; recordKeystroke('←'); setButtonActive('btnLeft', true); });
+      btnLeft.addEventListener('touchend', (e) => { e.preventDefault(); if (rotation === 'left') rotation = 'center'; setButtonActive('btnLeft', false); });
+
+      // Boost
+      btnBoost.addEventListener('mousedown', () => { boostActive = true; recordKeystroke('⇧'); setButtonActive('btnBoost', true); });
+      btnBoost.addEventListener('mouseup', () => { boostActive = false; setButtonActive('btnBoost', false); });
+      btnBoost.addEventListener('mouseleave', () => { boostActive = false; setButtonActive('btnBoost', false); });
+      btnBoost.addEventListener('touchstart', (e) => { e.preventDefault(); boostActive = true; recordKeystroke('⇧'); setButtonActive('btnBoost', true); });
+      btnBoost.addEventListener('touchend', (e) => { e.preventDefault(); boostActive = false; setButtonActive('btnBoost', false); });
+
+      // Right
+      btnRight.addEventListener('mousedown', () => { rotation = 'right'; recordKeystroke('→'); setButtonActive('btnRight', true); });
+      btnRight.addEventListener('mouseup', () => { if (rotation === 'right') rotation = 'center'; setButtonActive('btnRight', false); });
+      btnRight.addEventListener('mouseleave', () => { if (rotation === 'right') rotation = 'center'; setButtonActive('btnRight', false); });
+      btnRight.addEventListener('touchstart', (e) => { e.preventDefault(); rotation = 'right'; recordKeystroke('→'); setButtonActive('btnRight', true); });
+      btnRight.addEventListener('touchend', (e) => { e.preventDefault(); if (rotation === 'right') rotation = 'center'; setButtonActive('btnRight', false); });
+    }
+
+    // ============================================
+    // MOBILE BUTTON HANDLERS
+    // ============================================
+
+    function setupMobileControls() {
+      const btnLeft = document.getElementById('mobileBtnLeft');
+      const btnBoost = document.getElementById('mobileBtnBoost');
+      const btnRight = document.getElementById('mobileBtnRight');
+
+      btnLeft.addEventListener('touchstart', (e) => { e.preventDefault(); rotation = 'left'; });
+      btnLeft.addEventListener('touchend', (e) => { e.preventDefault(); if (rotation === 'left') rotation = 'center'; });
+      btnLeft.addEventListener('mousedown', () => { rotation = 'left'; });
+      btnLeft.addEventListener('mouseup', () => { if (rotation === 'left') rotation = 'center'; });
+      btnLeft.addEventListener('mouseleave', () => { if (rotation === 'left') rotation = 'center'; });
+
+      btnBoost.addEventListener('touchstart', (e) => { e.preventDefault(); boostActive = true; });
+      btnBoost.addEventListener('touchend', (e) => { e.preventDefault(); boostActive = false; });
+      btnBoost.addEventListener('mousedown', () => { boostActive = true; });
+      btnBoost.addEventListener('mouseup', () => { boostActive = false; });
+      btnBoost.addEventListener('mouseleave', () => { boostActive = false; });
+
+      btnRight.addEventListener('touchstart', (e) => { e.preventDefault(); rotation = 'right'; });
+      btnRight.addEventListener('touchend', (e) => { e.preventDefault(); if (rotation === 'right') rotation = 'center'; });
+      btnRight.addEventListener('mousedown', () => { rotation = 'right'; });
+      btnRight.addEventListener('mouseup', () => { if (rotation === 'right') rotation = 'center'; });
+      btnRight.addEventListener('mouseleave', () => { if (rotation === 'right') rotation = 'center'; });
+    }
+
+    async function init() {
+      await initImages();
+      updateDisplay();
+      window.addEventListener('resize', updateDisplay);
+      window.addEventListener('keydown', handleKeyDown);
+      window.addEventListener('keyup', handleKeyUp);
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') {
+          e.preventDefault();
+        }
+      }, false);
+
+      setupDesktopControls();
+      setupMobileControls();
+
+      canvas.focus();
+      gameLoop();
+    }
+
+    init();
+  </script>
+</body>
+</html>
