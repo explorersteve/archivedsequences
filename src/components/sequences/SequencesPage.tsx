@@ -121,7 +121,7 @@ export default function SequencesPageContent({ initialSequenceKey }: SequencesPa
   const searchParams = useSearchParams();
 
   const urlKey = searchParams.get('sequence');
-  const defaultKey = initialSequenceKey ?? ARCHIVE_SEQUENCES[ARCHIVE_SEQUENCES.length - 1].key;
+  const defaultKey = initialSequenceKey ?? ARCHIVE_SEQUENCES[0].key;
 
   const selectedKey = useMemo(() => {
     if (urlKey && isValidSequenceKey(urlKey)) return urlKey;
@@ -137,7 +137,7 @@ export default function SequencesPageContent({ initialSequenceKey }: SequencesPa
 
   const selectedSequence =
     ARCHIVE_SEQUENCES.find((s) => s.key === activeKey) ??
-    ARCHIVE_SEQUENCES[ARCHIVE_SEQUENCES.length - 1];
+    ARCHIVE_SEQUENCES[0];
 
   useEffect(() => {
     document.documentElement.classList.add('sequences-route');

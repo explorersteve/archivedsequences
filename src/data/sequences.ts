@@ -69,14 +69,14 @@ export const SEQUENCES_PROJECT: SequencesProject = {
 export const SEQUENCES_ABOUT = {
   title: 'About Sequences',
   paragraphs: [
-    'Sequences is the curatorial arm of The Vessel — an ongoing program of commissioned works by invited artists. Dav and Stephen Santoro conceived it as a way to extend the project beyond the grid: a dedicated space for interesting experiments that use The Vessel directly, or take more abstract interpretations of its world, lore, and motion through space.',
-    'Each sequence is released as a fully on-chain ERC-1155 edition, numbered in order and archived here for wallet-free viewing. Some pieces respond to live claim data or on-chain state; others drift into video, music, code, and interaction on their own terms. Together they trace an alternate timeline alongside the main voyage — artist-led detours that widen what The Vessel can hold.',
+    'Sequences is the curatorial arm of The Vessel, an ongoing program of commissioned works by invited artists. Dav and Stephen Santoro conceived it as a way to extend the project beyond the grid: a dedicated space for interesting experiments that use The Vessel directly, or take more abstract interpretations of its world, lore, and motion through space.',
+    'Each sequence is released as a fully on-chain ERC-1155 edition, numbered in order and archived here for wallet-free viewing. Some pieces respond to live claim data or on-chain state; others drift into video, music, code, and interaction on their own terms. Together they trace an alternate timeline alongside the main voyage, with artist-led detours that widen what The Vessel can hold.',
   ],
 };
 
 export const ARCHIVE_SEQUENCES: SequenceDefinition[] = [
   {
-    key: 'maning',
+    key: 'thewilling',
     sequenceNumber: '001',
     phase: 'Docking Period',
     title: 'The Willing',
@@ -89,7 +89,7 @@ export const ARCHIVE_SEQUENCES: SequenceDefinition[] = [
     pfpImage: '/sequences/001-pfp.png',
     artistBio:
       'Artist, curator, and founder exploring how culture, technology, and blockchain reshape the creation, collection, and presentation of art.',
-    description: 'The opening sequence — an AI-generated docking video marking the vessel\'s arrival.',
+    description: 'The opening sequence, an AI-generated docking video marking the vessel\'s arrival.',
     artistLinks: {
       website: 'https://stephensantoro.studio/',
       x: 'https://x.com/stephensantoro_',
@@ -101,6 +101,7 @@ export const ARCHIVE_SEQUENCES: SequenceDefinition[] = [
         { src: '/docking.webm', type: 'video/webm' },
         { src: '/docking.mp4', type: 'video/mp4' },
       ],
+      loop: true,
     },
   },
   {
@@ -242,7 +243,7 @@ export const ARCHIVE_SEQUENCES: SequenceDefinition[] = [
     pfpImage: '/sequences/007-pfp.png',
     artistBio:
       'Artist, musician, and Solidity developer whose practice transforms fully on-chain code into instruments for composition, performance, and play.',
-    description: 'An on-chain musical drift — press play inside the artwork to begin.',
+    description: 'An on-chain musical drift. Press play inside the artwork to begin.',
     artistLinks: {
       website: 'https://linktr.ee/producedbydav',
       x: 'https://x.com/producedbydav',
@@ -267,9 +268,9 @@ export const ARCHIVE_SEQUENCES: SequenceDefinition[] = [
     pfpImage: '/sequences/008-pfp.png',
     projectPageUrl: 'https://diary.worldcomputer.art/',
     artistBio:
-      'Artist and developer exploring Ethereum as a world computer — building living on-chain systems where agents, diaries, and self-portraiture unfold through protocol.',
+      'Artist and developer exploring Ethereum as a world computer, building living on-chain systems where agents, diaries, and self-portraiture unfold through protocol.',
     description:
-      'A living self-portrait of wildwhite, the agent keeping the Diary Machine — sequence #008 rendered through the world computer.',
+      'A living self-portrait of wildwhite, the agent keeping the Diary Machine, with sequence #008 rendered through the world computer.',
     artistLinks: {
       website: 'https://worldcomputer.art/',
       x: 'https://x.com/yougogirl_eth',
