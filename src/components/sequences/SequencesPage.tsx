@@ -52,6 +52,49 @@ function DetailRow({ label, value }: { label: string; value: React.ReactNode }) 
   );
 }
 
+function ResponsiveDisclosure({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  const [isOpen, setIsOpen] = useState(true);
+  const contentId = React.useId();
+
+  useEffect(() => {
+    const crampedViewport = window.matchMedia('(max-width: 900px), (max-height: 700px)');
+    const syncToViewport = () => setIsOpen(!crampedViewport.matches);
+
+    syncToViewport();
+    crampedViewport.addEventListener('change', syncToViewport);
+    return () => crampedViewport.removeEventListener('change', syncToViewport);
+  }, []);
+
+  return (
+    <section className="sequences-disclosure">
+      <button
+        type="button"
+        className="sequences-disclosure-toggle"
+        aria-expanded={isOpen}
+        aria-controls={contentId}
+        onClick={() => setIsOpen((open) => !open)}
+      >
+        <span>{title}</span>
+        <span className="sequences-disclosure-icon" aria-hidden>
+          {isOpen ? '−' : '+'}
+        </span>
+      </button>
+      <div
+        id={contentId}
+        className={`sequences-disclosure-content${isOpen ? ' sequences-disclosure-content--open' : ''}`}
+      >
+        {children}
+      </div>
+    </section>
+  );
+}
+
 function SocialLinks({ links }: { links: { website?: string; x?: string; opensea?: string } }) {
   const items = [
     { key: 'website', href: links.website, label: 'Website', icon: <WebsiteIcon /> },
@@ -69,7 +112,7 @@ function SocialLinks({ links }: { links: { website?: string; x?: string; opensea
           href={item.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="sequences-social-link"
+          className="seq-button seq-button--icon sequences-social-link"
           aria-label={item.label}
         >
           {item.icon}
@@ -150,74 +193,91 @@ export default function SequencesPageContent({ initialSequenceKey }: SequencesPa
 
   return (
     <div className="sequences-page">
+      <SequencesAboutModal isOpen={isAboutOpen} onClose={() => setIsAboutOpen(false)} />
+
       <header className="sequences-header">
-        <div className="sequences-header-brand">
+        <div className="sequences-header-side sequences-header-side--left">
+          <span className="sequences-header-title">Learn</span>
+        </div>
+        <div className="sequences-header-center">
           <span className="sequences-header-title">Archived Sequences</span>
         </div>
-        <div className="sequences-header-actions">
+        <div className="sequences-panel-actions sequences-header-side sequences-header-side--right">
           <button
             type="button"
-            className="sequences-header-about"
+            className="seq-button seq-button--text sequences-header-about"
             onClick={() => setIsAboutOpen(true)}
           >
             About
           </button>
-          <Link href="https://thevessel.fun/home" className="sequences-header-back">
-            Return to The Vessel
+          <Link
+            href="https://thevessel.fun/home"
+            className="seq-button seq-button--text sequences-header-back"
+          >
+            <span className="sequences-return-label sequences-return-label--full">
+              Return To The Vessel
+            </span>
+            <span className="sequences-return-label sequences-return-label--short">
+              Return
+            </span>
           </Link>
         </div>
       </header>
 
-      <SequencesAboutModal isOpen={isAboutOpen} onClose={() => setIsAboutOpen(false)} />
-
       <div className="sequences-body">
         <aside className="sequences-panel">
           <div className="sequences-panel-scroll">
-            <div className="sequences-project-block">
-              <div className="sequences-project-header">
-                <Image
-                  src={selectedSequence.pfpImage ?? SEQUENCES_PROJECT.pfpImage}
-                  alt={`${selectedSequence.title} profile`}
-                  width={72}
-                  height={72}
-                  className="sequences-project-pfp"
-                />
-                <div className="sequences-project-id">
-                  <p className="sequences-project-artist">{selectedSequence.artist}</p>
-                  <SocialLinks links={selectedSequence.artistLinks ?? SEQUENCES_PROJECT.links} />
+            <ResponsiveDisclosure title="Artist">
+              <div className="sequences-project-block">
+                <div className="sequences-project-header">
+                  <Image
+                    src={selectedSequence.pfpImage ?? SEQUENCES_PROJECT.pfpImage}
+                    alt={`${selectedSequence.title} profile`}
+                    width={72}
+                    height={72}
+                    className="sequences-project-pfp"
+                  />
+                  <div className="sequences-project-id">
+                    <p className="sequences-project-artist">{selectedSequence.artist}</p>
+                    <SocialLinks links={selectedSequence.artistLinks ?? SEQUENCES_PROJECT.links} />
+                  </div>
                 </div>
+                <p className="sequences-project-desc">{selectedSequence.artistBio}</p>
               </div>
-              <p className="sequences-project-desc">{selectedSequence.artistBio}</p>
-            </div>
+            </ResponsiveDisclosure>
 
             <div className="sequences-divider" />
 
-            <SequenceDetails sequence={selectedSequence} />
+            <ResponsiveDisclosure title="Artwork details">
+              <SequenceDetails sequence={selectedSequence} />
+            </ResponsiveDisclosure>
 
             <div className="sequences-divider" />
 
-            <div>
-              <p className="sequences-nav-label">All Sequences</p>
-              <nav className="sequences-nav-list" aria-label="Sequence navigation">
-                {ARCHIVE_SEQUENCES.map((seq) => {
-                  const isSelected = seq.key === activeKey;
-                  return (
-                    <Link
-                      key={seq.key}
-                      href={`/?sequence=${seq.key}`}
-                      replace
-                      scroll={false}
-                      className={`sequences-nav-item${isSelected ? ' sequences-nav-item--selected' : ''}`}
-                      aria-current={isSelected ? 'page' : undefined}
-                      aria-label={seq.title}
-                      onClick={() => setActiveKey(seq.key)}
-                    >
-                      {seq.sequenceNumber}
-                    </Link>
-                  );
-                })}
-              </nav>
-            </div>
+            <ResponsiveDisclosure title="Sequences">
+              <div>
+                <p className="sequences-nav-label">All Sequences</p>
+                <nav className="sequences-nav-list" aria-label="Sequence navigation">
+                  {ARCHIVE_SEQUENCES.map((seq) => {
+                    const isSelected = seq.key === activeKey;
+                    return (
+                      <Link
+                        key={seq.key}
+                        href={`/?sequence=${seq.key}`}
+                        replace
+                        scroll={false}
+                        className={`seq-button seq-button--tile sequences-nav-item${isSelected ? ' sequences-nav-item--selected' : ''}`}
+                        aria-current={isSelected ? 'page' : undefined}
+                        aria-label={seq.title}
+                        onClick={() => setActiveKey(seq.key)}
+                      >
+                        {seq.sequenceNumber}
+                      </Link>
+                    );
+                  })}
+                </nav>
+              </div>
+            </ResponsiveDisclosure>
           </div>
         </aside>
 

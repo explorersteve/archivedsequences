@@ -42,7 +42,7 @@ export default function SequencesAboutModal({ isOpen, onClose }: SequencesAboutM
           </h2>
           <button
             type="button"
-            className="sequences-about-close"
+            className="seq-button seq-button--icon sequences-about-close"
             onClick={onClose}
             aria-label="Close about Sequences"
           >

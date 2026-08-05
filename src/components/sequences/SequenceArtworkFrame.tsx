@@ -97,7 +97,7 @@ export default function SequenceArtworkFrame({
               void vid.play();
               setLoopVideoPlaying(true);
             }}
-            className="seq-replay-btn"
+            className="seq-button seq-button--icon seq-replay-btn"
             title="Play again"
             aria-label="Play again"
           >
