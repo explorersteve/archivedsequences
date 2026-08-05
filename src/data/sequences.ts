@@ -69,8 +69,8 @@ export const SEQUENCES_PROJECT: SequencesProject = {
 export const SEQUENCES_ABOUT = {
   title: 'About Sequences',
   paragraphs: [
-    'Sequences is the curatorial arm of The Vessel, an ongoing program of commissioned works by invited artists. Dav and Stephen Santoro conceived it as a way to extend the project beyond the grid: a dedicated space for interesting experiments that use The Vessel directly, or take more abstract interpretations of its world, lore, and motion through space.',
-    'Each sequence is released as a fully on-chain ERC-1155 edition, numbered in order and archived here for wallet-free viewing. Some pieces respond to live claim data or on-chain state; others drift into video, music, code, and interaction on their own terms. Together they trace an alternate timeline alongside the main voyage, with artist-led detours that widen what The Vessel can hold.',
+    'Sequences is the curatorial arm of The Vessel, an ongoing program of curated works by invited artists. Dav and Stephen conceived it as a way to extend the project beyond the grid: a dedicated space for interesting experiments that use The Vessel directly, or take more abstract interpretations of its world, lore, and motion through space.',
+    'Each sequence is released as a fully on-chain ERC-1155 edition, numbered in order and archived here. Some pieces respond to live claim data or on-chain state; others drift into video, music, code, and interaction on their own terms. Together they trace an alternate timeline alongside the main voyage, with artist-led detours that widen what The Vessel is.',
   ],
 };
 
