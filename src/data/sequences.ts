@@ -141,7 +141,7 @@ export const ARCHIVE_SEQUENCES: SequenceDefinition[] = [
     editionCount: 26,
     pfpImage: '/sequences/003-pfp.png',
     artistBio:
-      'Artist and builder creating blockchain-native tools, experiments, and artworks that treat infrastructure itself as a creative medium.',
+      'Pixel artist exploring isometric worlds, platform games, voxels, and 3D printing through continual experimentation.',
     description: 'A scroll-driven pixel voyage through the void, built with Aseprite and HTML.',
     artistLinks: {
       website: 'https://maning.art/',
@@ -268,7 +268,7 @@ export const ARCHIVE_SEQUENCES: SequenceDefinition[] = [
     pfpImage: '/sequences/008-pfp.png',
     projectPageUrl: 'https://diary.worldcomputer.art/',
     artistBio:
-      'Artist and developer exploring Ethereum as a world computer, building living on-chain systems where agents, diaries, and self-portraiture unfold through protocol.',
+      'Artist and developer exploring Ethereum as a world computer, building public experiments around worldcomputer.art, Ethereum interfaces, art protocols, and tools for publishing onchain.',
     description:
       'A living self-portrait of wildwhite, the agent keeping the Diary Machine, with sequence #008 rendered through the world computer.',
     artistLinks: {
@@ -294,7 +294,7 @@ export const ARCHIVE_SEQUENCES: SequenceDefinition[] = [
     editionCount: 124,
     pfpImage: '/sequences/009-pfp.png',
     artistBio:
-      'Painter whose work is held in major museum collections, extending a decades-long practice of the inner life into ink, animation, and on-chain editions.',
+      'Painter exploring the inner life across more than 50 years, with work held by the Met, MoMA, the British Museum, and others.',
     description: 'An animated space adventure built from ink drawings and AI.',
     artistLinks: {
       website: 'https://hafftka.com/',

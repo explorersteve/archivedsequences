@@ -192,6 +192,10 @@ export default function SequencesPageContent({ initialSequenceKey }: SequencesPa
 
             <div className="sequences-divider" />
 
+            <SequenceDetails sequence={selectedSequence} />
+
+            <div className="sequences-divider" />
+
             <div>
               <p className="sequences-nav-label">All Sequences</p>
               <nav className="sequences-nav-list" aria-label="Sequence navigation">
@@ -214,10 +218,6 @@ export default function SequencesPageContent({ initialSequenceKey }: SequencesPa
                 })}
               </nav>
             </div>
-
-            <div className="sequences-divider" />
-
-            <SequenceDetails sequence={selectedSequence} />
           </div>
         </aside>
 
