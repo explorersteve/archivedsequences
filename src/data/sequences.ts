@@ -270,7 +270,7 @@ export const ARCHIVE_SEQUENCES: SequenceDefinition[] = [
     artistBio:
       'Artist and developer exploring Ethereum as a world computer, building public experiments around worldcomputer.art, Ethereum interfaces, art protocols, and tools for publishing onchain.',
     description:
-      'A living self-portrait of wildwhite, the agent keeping the Diary Machine, with sequence #008 rendered through the world computer.',
+      'A living self-portrait of wildwhite, the agent keeping the Diary Machine.',
     artistLinks: {
       website: 'https://worldcomputer.art/',
       x: 'https://x.com/yougogirl_eth',
