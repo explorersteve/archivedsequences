@@ -239,7 +239,7 @@ export const ARCHIVE_SEQUENCES: SequenceDefinition[] = [
     storage: 'Fully On-Chain',
     standard: 'ERC-1155',
     editionId: 7,
-    editionCount: 'Minting Now',
+    editionCount: '41',
     pfpImage: '/sequences/007-pfp.png',
     artistBio:
       'Artist, musician, and Solidity developer whose practice transforms fully on-chain code into instruments for composition, performance, and play.',
