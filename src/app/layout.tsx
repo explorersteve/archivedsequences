@@ -20,14 +20,14 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Sequences | The Vessel",
     description:
-      "Browse all nine sequence artworks, artist information, and ERC-1155 contract details.",
+      "Browse all sequence artworks, artist information, and ERC-1155 contract details.",
     url: "/",
     images: [
       {
-        url: "/sequences/sequences-pfp.png",
-        width: 400,
-        height: 400,
-        alt: "Sequences profile",
+        url: "/sequences/sequences-og.png",
+        width: 1024,
+        height: 1024,
+        alt: "Sequences",
       },
     ],
   },
@@ -35,8 +35,8 @@ export const metadata: Metadata = {
     card: "summary",
     title: "Sequences | The Vessel",
     description:
-      "Browse all nine sequence artworks, artist information, and ERC-1155 contract details.",
-    images: ["/sequences/sequences-pfp.png"],
+      "Browse all sequence artworks, artist information, and ERC-1155 contract details.",
+    images: ["/sequences/sequences-og.png"],
   },
 };
 
